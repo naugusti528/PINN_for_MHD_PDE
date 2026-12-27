@@ -1,3 +1,5 @@
+from architecture import PINN_Architecture
+
 # this is what a training loop in JAX looks like
 '''
 for step in range(num_steps):
@@ -23,9 +25,11 @@ for step in range(num_steps):
 
 # create instance of architecture, pass random input, run for some iterations, take output from network. 2x1000x1000
 
+'''
 def train_model(model):
     
 
 
 def __main__():
     #something
+'''
