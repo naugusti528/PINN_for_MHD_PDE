@@ -5,6 +5,7 @@ import jax.numpy as jnp
 from data import generate_points
 import optax
 from loss import total_loss
+from loss_visualization import visualize_loss
 
 
 # this is what a training loop in JAX looks like
@@ -55,18 +56,14 @@ def train_model(model, learning_rate, epochs, samples):
     return model, loss_history
 
 
-'''
-def __main__():
-    #something
-
-'''
-
 key = jax.random.key(0)
 model = PINN_Architecture(key)
 samples = generate_points(n_colloc=500, n_ic=1, n_bc=2)
-learning_rate = 1e-3
+
+learning_rate = 1e-4
 epochs = 1000
-train_model(model, learning_rate, epochs, samples)
+trained_model, loss_history = train_model(model, learning_rate, epochs, samples)
+visualize_loss(loss_history)
 
 '''
 eqx.tree_pprint(model)
