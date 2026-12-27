@@ -3,8 +3,6 @@
 # for now 1D assuming isothermal, incompressible, and momentum conservation
 import jax
 import jax.numpy as jnp
-from architecture import PINN_Architecture
-from data import generate_collocation_points
 from constants import B0, ETA, NU, L
 
 T = 1000
@@ -33,17 +31,14 @@ def pde_residual(model, x, t):
  r_B = B_t(model, x, t) - B0 * u_x(model, x, t) - ETA * B_xx(model, x, t)
  return r_u, r_B
 
-def residual_loss(model, points):
- points = generate_collocation_points([[0, L], [0, T]], n_points=2000)
- x,t = points[:,0], points[:,1]
- batched_residual = jax.vmap(pde_residual, in_axes=(None,0,0))
- r_u,r_B = batched_residual(model, x, t)
- return jnp.mean(r_u**2 + r_B**2)
+def total_loss(model, n_colloc, ic, bc):
+ r_u, r_B = jax.vmap(pde_residual, in_axes=(None, 0, 0))(model, n_colloc[:,0], n_colloc[:,1])
+ loss_pde = jnp.mean(r_u**2) + jnp.mean(r_B**2)
 
-def ic_loss(predictions):
- #something
- # predictions = [B, u]
+ ic_preds = jax.vmap(model)(ic[0]) # ic pts is samples[1][0] [1][1]
+ loss_ic = jnp.mean((ic_preds - ic[1])**2)
 
-def bc_loss():
- #something
+ bc_preds = jax.vmap(model)(bc[0])
+ loss_bc = jnp.mean((bc_preds - bc[1])**2)
 
+ return loss_pde + loss_ic + loss_bc
