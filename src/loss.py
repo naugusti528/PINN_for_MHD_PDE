@@ -40,5 +40,10 @@ def residual_loss(model, points):
  r_u,r_B = batched_residual(model, x, t)
  return jnp.mean(r_u**2 + r_B**2)
 
-def 
+def ic_loss(predictions):
+ #something
+ # predictions = [B, u]
+
+def bc_loss():
+ #something
 
