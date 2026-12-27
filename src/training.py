@@ -22,3 +22,10 @@ for step in range(num_steps):
 # extend training loop, get data; more importantly first solidify boundary/initial conditions
 
 # create instance of architecture, pass random input, run for some iterations, take output from network. 2x1000x1000
+
+def train_model(model):
+    
+
+
+def __main__():
+    #something
