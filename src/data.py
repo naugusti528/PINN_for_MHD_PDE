@@ -9,23 +9,48 @@ jax.config.update("jax_enable_x64", True)
 from scipy.stats import qmc
 from constants import L, K
 
-def load_solver_csv(csv_path):
-  # for later, not now
+def generate_points(n_colloc, n_ic, n_bc, seed=0):
+  L = 500.0
+  x_min = 0.0
+  t_min, t_max = 0.0, 3.0
 
-def generate_points(domain_bounds, n_points, seed=0):
-  l_bounds = [pair[0] for pair in domain_bounds]
-  u_bounds = [pair[1] for pair in domain_bounds]
+  l_bounds = jnp.array([x_min, t_min])
+  u_bounds = jnp.array([L, t_max])
 
-  LHS_sampler = qmc.LatinHypercube(d=len(domain_bounds), seed=seed)
-  array_to_scale = LHS_sampler.random(n=n_points)
-  scaled_array = qmc.scale(array_to_scale, l_bounds, u_bounds)
-  return jnp.asarray(scaled_array)
+  key = jax.random.PRNGKey(seed)
+  k_colloc, k_ic, k_bc_left, k_bc_right = jax.random.split(key, 4)
+
+  colloc_pts = jax.random.uniform(
+      k_colloc,
+      shape=(n_colloc, 2),
+      minval=l_bounds,
+      maxval=u_bounds
+  )
+
+  x_ic = jax.random.uniform(k_ic, shape=(n_ic, 1), minval=x_min, maxval=L)
+  t_ic = jnp.full((n_ic, 1), t_min)
+  ic_pts = jnp.hstack([x_ic, t_ic])
+
+  u_y_ic = jnp.sin(jnp.pi * x_ic / L)
+  B_y_ic = jnp.zeros_like(x_ic)
+  ic_vals = jnp.hstack([B_y_ic, u_y_ic])  # shape (n_ic, 2) -> [B_y, u_y]
+
+  t_bc_left = jax.random.uniform(k_bc_left, shape=(n_bc, 1), minval=t_min, maxval=t_max)
+  bc_left_pts = jnp.hstack([jnp.full((n_bc, 1), x_min), t_bc_left])
+  t_bc_right = jax.random.uniform(k_bc_right, shape=(n_bc, 1), minval=t_min, maxval=t_max)
+  bc_right_pts = jnp.hstack([jnp.full((n_bc, 1), L), t_bc_right])
+
+  bc_pts = jnp.vstack([bc_left_pts, bc_right_pts])
+  bc_vals = jnp.zeros_like(bc_pts)
+
+  return colloc_pts, (ic_pts, ic_vals), (bc_pts, bc_vals)
 
 # the generate points function is for colloc, ic, and bc.
 # for colloc, generate_collocation_points([[0, L], [0, T]], 2000, seed=0)
 # for ic,     same thing but no T, 200, seed is 1
 # for bc,     same thing but no L, 200, seed is 2
 
+'''
 def initial_conditions(x):
   u0 = jnp.zeros_like(x)
   B_init = jnp.zeros_like(x)
@@ -35,6 +60,6 @@ def boundary_conditions(t):
   u_bc = jnp.zeros_like(t)
   B_bc = jnp.zeros_like(t)
   return u_bc, B_bc
-
+'''
 
 
