@@ -1,4 +1,11 @@
 from architecture import PINN_Architecture
+import jax
+import equinox as eqx
+import jax.numpy as jnp
+from data import generate_points
+import optax
+from loss import total_loss
+
 
 # this is what a training loop in JAX looks like
 '''
@@ -25,11 +32,47 @@ for step in range(num_steps):
 
 # create instance of architecture, pass random input, run for some iterations, take output from network. 2x1000x1000
 
+
+
+def train_model(model, learning_rate, epochs, samples):
+    optimizer = optax.adam(learning_rate=learning_rate)
+    opt_state = optimizer.init(eqx.filter(model, eqx.is_array))
+
+    @eqx.filter_jit
+    def make_step(model, opt_state, samples):
+        loss_val, grads = eqx.filter_value_and_grad(total_loss)(model, samples[0], samples[1], samples[2])
+        updates, opt_state = optimizer.update(grads, opt_state, eqx.filter(model, eqx.is_array))
+        model = eqx.apply_updates(model, updates)
+        return model, opt_state, loss_val
+
+    loss_history = []
+    for epoch in range(epochs):
+        model, opt_state, loss = make_step(model, opt_state, samples)
+        loss_history.append(float(loss))
+        if epoch % 10 == 0:
+            print(f"Epoch {epoch} | Loss: {loss:.6f}")
+
+    return model, loss_history
+
+
 '''
-def train_model(model):
-    
-
-
 def __main__():
     #something
+
+'''
+
+key = jax.random.key(0)
+model = PINN_Architecture(key)
+samples = generate_points(n_colloc=500, n_ic=1, n_bc=2)
+learning_rate = 1e-3
+epochs = 1000
+train_model(model, learning_rate, epochs, samples)
+
+'''
+eqx.tree_pprint(model)
+print('collocation points:', samples[0])
+print('initial points & values:', samples[1])
+print('boundary points & values:', samples[2])
+train_model(model, learning_rate=1e-2)
+
 '''
