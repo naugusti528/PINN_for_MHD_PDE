@@ -2,10 +2,10 @@ from architecture import PINN_Architecture
 import jax
 import equinox as eqx
 import jax.numpy as jnp
-from data import generate_points
+from data import generate_coronal_loop_points
 import optax
 from loss import total_loss
-from visualization import visualize_loss, plot_pinn_results
+from visualization import visualize_loss, plot_pinn_results, animate_pinn_simulation
 
 
 # this is what a training loop in JAX looks like
@@ -58,12 +58,12 @@ def train_model(model, learning_rate, epochs, samples):
 
 key = jax.random.key(0)
 model = PINN_Architecture(key)
-samples = generate_points(n_colloc=500, n_ic=1, n_bc=2)
+samples = generate_coronal_loop_points(n_colloc=500, n_ic=1, n_bc=2)
 
 learning_rate = 1e-4
-epochs = 1000
+epochs = 5000
 trained_model, loss_history = train_model(model, learning_rate, epochs, samples)
-plot_pinn_results(trained_model)
+animate_pinn_simulation(trained_model)
 
 '''
 eqx.tree_pprint(model)
@@ -72,4 +72,5 @@ print('initial points & values:', samples[1])
 print('boundary points & values:', samples[2])
 train_model(model, learning_rate=1e-2)
 visualize_loss(loss_history)
+plot_pinn_results(trained_model)
 '''
