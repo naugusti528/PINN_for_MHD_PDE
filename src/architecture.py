@@ -9,7 +9,7 @@ def PINN_Architecture(PRNG_key, input_dim=2, output_dim=2):
     # activation function is tanh - apply to last layer
     # layers in between (hidden layers) will use ReLU
     # input dim, output dim = (x,t), (B,u)
-    model = eqx.nn.MLP(in_size=input_dim, out_size=output_dim, width_size=64, depth=3,
+    model = eqx.nn.MLP(in_size=input_dim, out_size=output_dim, width_size=128, depth=4,
         activation=jax.nn.relu, final_activation=jax.nn.tanh, key=PRNG_key)
 
     return model
