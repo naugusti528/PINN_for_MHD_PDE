@@ -50,16 +50,42 @@ def generate_points(n_colloc, n_ic, n_bc, seed=0):
 # for ic,     same thing but no T, 200, seed is 1
 # for bc,     same thing but no L, 200, seed is 2
 
-'''
-def initial_conditions(x):
-  u0 = jnp.zeros_like(x)
-  B_init = jnp.zeros_like(x)
-  return u0, B_init
+def generate_coronal_loop_points(n_colloc,n_ic,n_bc,L=500.0,t_max=3.0,
+    A=1.0,                 # Driving amplitude from solar granules
+    omega=2.0 * jnp.pi,    # Driving frequency (1 full oscillation per second)
+    seed=0
+):
+    
+    x_min = 0.0
+    t_min = 0.0
+    key = jax.random.PRNGKey(seed)
+    k_colloc, k_ic, k_bc_left, k_bc_right = jax.random.split(key, 4)
+    colloc_pts = jax.random.uniform(
+        k_colloc,
+        shape=(n_colloc, 2),
+        minval=jnp.array([x_min, t_min]),
+        maxval=jnp.array([L, t_max])
+    )
 
-def boundary_conditions(t):
-  u_bc = jnp.zeros_like(t)
-  B_bc = jnp.zeros_like(t)
-  return u_bc, B_bc
-'''
+    x_ic = jax.random.uniform(k_ic, shape=(n_ic, 1), minval=x_min, maxval=L)
+    t_ic = jnp.full((n_ic, 1), t_min)
+    ic_pts = jnp.hstack([x_ic, t_ic])
+    ic_vals = jnp.zeros((n_ic, 2))  # Column 0: B=0, Column 1: u=0
+
+    t_bc_left = jax.random.uniform(k_bc_left, shape=(n_bc, 1), minval=t_min, maxval=t_max)
+    bc_left_pts = jnp.hstack([jnp.full((n_bc, 1), x_min), t_bc_left])
+  
+    B_left_vals = jnp.zeros_like(t_bc_left)
+    u_left_vals = A * jnp.sin(omega * t_bc_left)
+    bc_left_vals = jnp.hstack([B_left_vals, u_left_vals])  # [B, u]
+
+    t_bc_right = jax.random.uniform(k_bc_right, shape=(n_bc, 1), minval=t_min, maxval=t_max)
+    bc_right_pts = jnp.hstack([jnp.full((n_bc, 1), L), t_bc_right])
+    bc_right_vals = jnp.zeros((n_bc, 2))  # [B, u]
+
+    bc_pts = jnp.vstack([bc_left_pts, bc_right_pts])
+    bc_vals = jnp.vstack([bc_left_vals, bc_right_vals])
+
+    return colloc_pts, (ic_pts, ic_vals), (bc_pts, bc_vals)
 
 
