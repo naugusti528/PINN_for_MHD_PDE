@@ -11,7 +11,7 @@ We need a PINN for this specifically because a traditional pen and paper approac
 - In physics, there are several constant values associated with our universe. I put all these values in constants.py.
 - PINNs have a structure as well; more properly, it's called an architecture. Mine is a multilayer perceptron (MLP) using JAX's Equinox.
 - To compute the PINN, I need data points I can run it on, like coordinates for a variable pair. The collocation points are the pairs of variable values (x,t) that the PINN equations govern. The initial and boundary conditions clamp it down at the starting time and the outer bounds of the simulation domain.
-- PINNS are evaluated on how well they line up with reality. Their deviation, or loss, is measured by the typical MSE loss, or the average of the difference of squares, i.e. $mean({predicted}^2 - {actual}^2)$.
+- PINNS are evaluated on how well they line up with reality. Their deviation, or loss, is measured by the typical MSE loss, or the average of the difference of squares, i.e. $mean({predicted-actual}^2)$.
 - To make the PINN get used to reality, we have to train it for several runs, or epochs. That's what training.py accomplishes.
 - The GIF I generated at the top came from a script in visualization.py. I also generated scripts to show the losses as the PINN progressed through training, and a script showing a more mathematical interpretation of the results.
 
