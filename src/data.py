@@ -50,7 +50,7 @@ def generate_points(n_colloc, n_ic, n_bc, seed=0):
 # for ic,     same thing but no T, 200, seed is 1
 # for bc,     same thing but no L, 200, seed is 2
 
-def generate_coronal_loop_points(n_colloc,n_ic,n_bc,L=500.0,t_max=3.0,
+def generate_coronal_loop_points(n_colloc,n_ic,n_bc,L=L,t_max=T_MAX,
     A=A,            # Driving amplitude from solar granules
     omega=OMEGA,    # Driving frequency (1 full oscillation per second)
     seed=0
