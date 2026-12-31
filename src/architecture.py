@@ -12,7 +12,7 @@ class PINN(eqx.Module):
         self.scale = jnp.array([L, T_MAX])
 
     def __call__(self, xt):
-        return self.mlp(xt / self.scale)
+        return self.mlp(xt / jax.lax.stop_gradient(self.scale))
 
 def PINN_Architecture(PRNG_key, input_dim=2, output_dim=2):
     return PINN(PRNG_key, input_dim, output_dim)
