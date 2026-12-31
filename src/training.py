@@ -58,7 +58,7 @@ def train_model(model, learning_rate, epochs, samples):
 
 key = jax.random.key(0)
 model = PINN_Architecture(key)
-samples = generate_coronal_loop_points(n_colloc=500, n_ic=1, n_bc=2)
+samples = generate_coronal_loop_points(n_colloc=2000, n_ic=200, n_bc=200)
 
 learning_rate = 1e-4
 epochs = 5000
