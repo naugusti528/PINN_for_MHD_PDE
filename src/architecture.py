@@ -8,7 +8,7 @@ class PINN(eqx.Module):
     scale: jax.Array
     def __init__(self, key, input_dim=2, output_dim=2):
         self.mlp = eqx.nn.MLP(in_size=input_dim, out_size=output_dim, width_size=128, depth=4,
-                              activation=jax.nn.tanh, final_activation=jax.nn.tanh, key=key)
+                              activation=jax.nn.tanh, key=key)
         self.scale = jnp.array([L, T_MAX])
 
     def __call__(self, xt):
