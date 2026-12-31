@@ -6,7 +6,6 @@
 import jax
 import jax.numpy as jnp
 jax.config.update("jax_enable_x64", True)
-from scipy.stats import qmc
 from constants import L, T_MAX, A, OMEGA
 
 def generate_points(n_colloc, n_ic, n_bc, seed=0):
