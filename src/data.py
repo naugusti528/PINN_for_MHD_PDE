@@ -7,7 +7,7 @@ import jax
 import jax.numpy as jnp
 jax.config.update("jax_enable_x64", True)
 from scipy.stats import qmc
-from constants import L, K
+from constants import L, T_MAX, A, OMEGA
 
 def generate_points(n_colloc, n_ic, n_bc, seed=0):
   L = 500.0
@@ -51,8 +51,8 @@ def generate_points(n_colloc, n_ic, n_bc, seed=0):
 # for bc,     same thing but no L, 200, seed is 2
 
 def generate_coronal_loop_points(n_colloc,n_ic,n_bc,L=500.0,t_max=3.0,
-    A=1.0,                 # Driving amplitude from solar granules
-    omega=2.0 * jnp.pi,    # Driving frequency (1 full oscillation per second)
+    A=A,            # Driving amplitude from solar granules
+    omega=OMEGA,    # Driving frequency (1 full oscillation per second)
     seed=0
 ):
     
