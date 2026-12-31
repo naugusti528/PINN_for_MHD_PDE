@@ -4,6 +4,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from matplotlib.animation import FuncAnimation
+from constants import L, T_MAX
 
 def visualize_loss(loss_history):
     plt.figure(figsize=(8, 5))
@@ -16,7 +17,7 @@ def visualize_loss(loss_history):
     plt.tight_layout()
     plt.show()
 
-def plot_pinn_results(trained_model, L=500.0, t_max=3.0, nx=200, nt=100):
+def plot_pinn_results(trained_model, L, T_MAX, nx=200, nt=100):
     x = jnp.linspace(0.0, L, nx)
     t = jnp.linspace(0.0, t_max, nt)
     X, T = jnp.meshgrid(x, t, indexing="ij")
