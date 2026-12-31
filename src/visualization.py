@@ -17,7 +17,7 @@ def visualize_loss(loss_history):
     plt.tight_layout()
     plt.show()
 
-def plot_pinn_results(trained_model, L, T_MAX, nx=200, nt=100):
+def plot_pinn_results(trained_model, L=L, t_max=T_MAX, nx=200, nt=100):
     x = jnp.linspace(0.0, L, nx)
     t = jnp.linspace(0.0, t_max, nt)
     X, T = jnp.meshgrid(x, t, indexing="ij")
