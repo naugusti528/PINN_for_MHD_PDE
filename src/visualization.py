@@ -72,7 +72,7 @@ def plot_pinn_results(trained_model, L, T_MAX, nx=200, nt=100):
     plt.show()
 
 
-def animate_pinn_simulation(trained_model,L=200.0,t_max=3.0,nx=200,
+def animate_pinn_simulation(trained_model,L=L,t_max=T_MAX,nx=200,
     num_frames=150,          # Total number of frames in the video
     fps=30,          # Frames per second (150 frames @ 30 fps = 5-second video)
     save_path="mhd_wave_simulation.gif"
