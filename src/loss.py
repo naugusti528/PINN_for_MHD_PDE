@@ -5,8 +5,6 @@ import jax
 import jax.numpy as jnp
 from constants import B0, ETA, NU, L
 
-T = 1000
-
 def B_fn(model, x, t):
  x_t_stacked = jnp.stack([x,t])
  output = model(x_t_stacked)
