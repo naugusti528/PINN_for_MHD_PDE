@@ -29,7 +29,7 @@ def pde_residual(model, x, t):
  r_B = B_t(model, x, t) - B0 * u_x(model, x, t) - ETA * B_xx(model, x, t)
  return r_u, r_B
 
-def total_loss(model, n_colloc, ic, bc):
+def total_loss(model, n_colloc, ic, bc, weights=(1.0,1.0,1.0)):
  r_u, r_B = jax.vmap(pde_residual, in_axes=(None, 0, 0))(model, n_colloc[:,0], n_colloc[:,1])
  loss_pde = jnp.mean(r_u**2) + jnp.mean(r_B**2)
 
@@ -39,4 +39,6 @@ def total_loss(model, n_colloc, ic, bc):
  bc_preds = jax.vmap(model)(bc[0])
  loss_bc = jnp.mean((bc_preds - bc[1])**2)
 
- return loss_pde + loss_ic + loss_bc
+ w_pde, w_ic, w_bc = weights
+ total = w_pde * loss_pde + w_ic * loss_ic + w_bc * loss_bc
+ return total, (loss_pde, loss_ic, loss_bc)
