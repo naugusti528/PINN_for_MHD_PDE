@@ -41,17 +41,18 @@ def train_model(model, learning_rate, epochs, samples):
 
     @eqx.filter_jit
     def make_step(model, opt_state, samples):
-        loss_val, grads = eqx.filter_value_and_grad(total_loss)(model, samples[0], samples[1], samples[2])
+        (loss_val, parts), grads = eqx.filter_value_and_grad(total_loss, has_aux=True)(
+            model, samples[0], samples[1], samples[2])
         updates, opt_state = optimizer.update(grads, opt_state, eqx.filter(model, eqx.is_array))
         model = eqx.apply_updates(model, updates)
-        return model, opt_state, loss_val
+        return model, opt_state, loss_val, parts
 
     loss_history = []
     for epoch in range(epochs):
-        model, opt_state, loss = make_step(model, opt_state, samples)
+        model, opt_state, loss, (l_pde, l_ic, l_bc) = make_step(model, opt_state, samples)
         loss_history.append(float(loss))
-        if epoch % 10 == 0:
-            print(f"Epoch {epoch} | Loss: {loss:.6f}")
+        if epoch % 100 == 0:
+            print(f"Epoch {epoch} | total {loss:.3e} | pde {l_pde:.3e} | ic {l_ic:.3e} | bc {l_bc:.3e}")
 
     return model, loss_history
 
