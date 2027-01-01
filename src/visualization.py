@@ -50,7 +50,6 @@ def plot_pinn_results(trained_model, L=L, t_max=T_MAX, nx=200, nt=100):
     for idx in slice_indices:
         axes[1, 0].plot(x, u_pred[:, idx], label=f"t = {t[idx]:.2f}s")
 
-    axes[1, 0].plot(x, np.sin(np.pi * x / L), "k--", linewidth=1.2, label="Exact IC (t=0)")
     axes[1, 0].set_title("Velocity Snapshots u(x) Over Time")
     axes[1, 0].set_xlabel("Space (x)")
     axes[1, 0].set_ylabel("u(x, t)")
